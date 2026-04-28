@@ -36,6 +36,39 @@ Click **Settings** at the bottom of the side panel to configure:
   - `https://n8n.proxy.shortcentral.com` (recommended)
   - `https://n8n.shortcentral.com` (legacy)
 
+## Chrome Web Store
+
+This extension can be packaged, uploaded, and published with the included release script.
+
+### First-time setup
+
+1. Create a Chrome Web Store developer item and decide whether the listing should be `Unlisted` or `Private`.
+2. Create a Google OAuth client that can call the Chrome Web Store API.
+3. Obtain a refresh token with the `https://www.googleapis.com/auth/chromewebstore` scope.
+4. Copy `.env.chrome-web-store.example` to `.env.chrome-web-store.local` and fill in:
+   - `CWS_CLIENT_ID`
+   - `CWS_CLIENT_SECRET`
+   - `CWS_REFRESH_TOKEN`
+   - `CWS_EXTENSION_ID`
+5. If this is the very first upload, you can leave `CWS_EXTENSION_ID` blank, run an upload once, then copy the returned id into your env file for later updates.
+
+### Commands
+
+- `npm run cws:build`
+  - Builds `dist/avondale-gmail-extension-v<version>.zip`
+- `npm run cws:upload -- --env-file .env.chrome-web-store.local`
+  - Uploads the current package to the Web Store item
+- `npm run cws:publish -- --env-file .env.chrome-web-store.local --publish-target default`
+  - Publishes the most recently uploaded package
+- `npm run cws:release -- --env-file .env.chrome-web-store.local`
+  - Builds, uploads, and publishes in one step
+
+### Notes
+
+- The package script only includes runtime files needed by the extension. It excludes `node_modules`, repo metadata, and local tooling.
+- The upload step writes `dist/chrome-web-store-last-upload.json` with the last uploaded extension id and response payload.
+- Listing visibility and store metadata are still managed in the Chrome Web Store dashboard.
+
 ## Architecture
 
 ```

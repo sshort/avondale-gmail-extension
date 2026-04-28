@@ -4,6 +4,10 @@
   "description": "A Chrome extension that adds a side panel to Gmail for creating case tracking tickets directly from emails.",
   "main": "background.js",
   "scripts": {
+    "cws:build": "node scripts/chrome-web-store.mjs build",
+    "cws:upload": "node scripts/chrome-web-store.mjs upload",
+    "cws:publish": "node scripts/chrome-web-store.mjs publish",
+    "cws:release": "node scripts/chrome-web-store.mjs release",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
