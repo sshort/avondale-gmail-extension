@@ -1,0 +1,94 @@
+/* ── Avondale Gmail Extension — Side Panel Styles ──────────── */
+
+/* Overall panel layout */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Header */
+.panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid oklch(0.9 0.01 250);
+}
+
+/* Content sections */
+.panel-section {
+  padding: 0.625rem 1rem;
+}
+
+/* Email context card */
+.ctx-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid oklch(0.92 0.02 260);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+/* Form field groups — label on top, input below */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: oklch(0.55 0.02 250);
+  line-height: 1.5;
+}
+
+/* Result area */
+#result-area {
+  padding: 0 1rem;
+}
+
+/* Footer */
+.panel-footer {
+  margin-top: auto;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid oklch(0.92 0.01 250);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Settings collapse tweaks */
+details.collapse {
+  margin: 0 0.75rem;
+}
+
+/* Subtle animations */
+.alert {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scrollbar styling for narrow panel */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.8 0.02 250);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.65 0.05 250);
+}
