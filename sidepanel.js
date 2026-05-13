@@ -9,8 +9,8 @@
   'use strict';
 
   const KNOWN_BASE_URLS = [
-    'https://n8n.proxy.shortcentral.com',
     'https://n8n.shortcentral.com',
+    'https://n8n.proxy.shortcentral.com',
   ];
 
   /* ── DOM references ──────────────────────────────────────── */
@@ -28,6 +28,8 @@
   const fieldPhone = $('#field-phone');
   const fieldPriority = $('#field-priority');
   const fieldNote = $('#field-note');
+  const fieldIncludeThreadHistory = $('#field-include-thread-history');
+  const threadHistoryHint = $('#thread-history-hint');
   const btnSubmit = $('#btn-submit');
   const btnText = $('#btn-text');
   const btnLoading = $('#btn-loading');
@@ -40,6 +42,7 @@
   /* ── State ───────────────────────────────────────────────── */
 
   let isSubmitting = false;
+  let currentEmailContext = null;
 
   /* ── Helpers ─────────────────────────────────────────────── */
 
@@ -64,6 +67,38 @@
     btnSubmit.disabled = busy;
     btnText.textContent = busy ? 'Creating…' : 'Create Case';
     btnLoading.classList.toggle('hidden', !busy);
+  }
+
+  function updateThreadHistoryControls(ctx) {
+    const hasThreadHistory = Boolean(ctx?.threadHistoryText);
+    fieldIncludeThreadHistory.disabled = !hasThreadHistory;
+
+    if (!hasThreadHistory) {
+      fieldIncludeThreadHistory.checked = false;
+      threadHistoryHint.textContent = 'Open a Gmail conversation to include the visible thread in the opening note.';
+      return;
+    }
+
+    threadHistoryHint.textContent = ctx.threadHistoryTruncated
+      ? 'Appends the visible Gmail thread to the opening note. Very long threads are trimmed automatically.'
+      : 'Appends the visible Gmail thread to the opening note.';
+  }
+
+  function buildOpeningNote(note, ctx, includeThreadHistory) {
+    const trimmedNote = note.trim();
+    if (!includeThreadHistory || !ctx?.threadHistoryText) {
+      return trimmedNote;
+    }
+
+    const sections = [];
+    if (trimmedNote) sections.push(trimmedNote);
+
+    const label = ctx.threadHistoryTruncated
+      ? 'Email thread history (truncated):'
+      : 'Email thread history:';
+    sections.push(`${label}\n\n${ctx.threadHistoryText}`);
+
+    return sections.join('\n\n---\n\n');
   }
 
   /* ── Email context extraction ────────────────────────────── */
@@ -108,6 +143,9 @@
    * Populate the context banner and pre-fill form fields.
    */
   function updateEmailContext(ctx) {
+    currentEmailContext = ctx;
+    updateThreadHistoryControls(ctx);
+
     if (ctx && (ctx.senderName || ctx.senderEmail)) {
       ctxSender.textContent = ctx.senderName || '—';
       ctxEmail.textContent = ctx.senderEmail || '—';
@@ -190,7 +228,11 @@
       contact_email: fieldEmail.value.trim(),
       contact_phone: fieldPhone.value.trim(),
       priority: fieldPriority.value,
-      opening_note: fieldNote.value.trim(),
+      opening_note: buildOpeningNote(
+        fieldNote.value,
+        currentEmailContext,
+        fieldIncludeThreadHistory.checked,
+      ),
     };
 
     // Validate required fields
@@ -234,6 +276,7 @@
         // Reset form for next case
         form.reset();
         fieldPriority.value = 'Medium';
+        fieldIncludeThreadHistory.checked = false;
       } else {
         showResult(`
           <div class="alert alert-error shadow-sm">
@@ -270,6 +313,7 @@
     // Clear form and re-extract
     form.reset();
     fieldPriority.value = 'Medium';
+    fieldIncludeThreadHistory.checked = false;
     hideResult();
     requestEmailContext();
   });

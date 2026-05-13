@@ -7,8 +7,8 @@
  *   3. Manage default settings in chrome.storage.local.
  */
 
-const DEFAULT_N8N_BASE_URL = 'https://n8n.proxy.shortcentral.com';
-const LEGACY_N8N_BASE_URL = 'https://n8n.shortcentral.com';
+const DEFAULT_N8N_BASE_URL = 'https://n8n.shortcentral.com';
+const LEGACY_N8N_BASE_URL = 'https://n8n.proxy.shortcentral.com';
 
 /* ── Open side panel on icon click ─────────────────────────── */
 

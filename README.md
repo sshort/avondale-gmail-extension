@@ -7,6 +7,7 @@ A Chrome extension that adds a side panel to Gmail for creating case tracking ti
 - **Auto-extract** sender name, email, and subject from the currently open Gmail email
 - **One-click case creation** via the existing n8n case-tracking-actions webhook
 - **Pre-filled form** with editable fields for title, contact details, priority, and notes
+- **Optional thread capture** — append the visible Gmail conversation history to the opening note
 - **Real-time updates** — the panel detects when you navigate to a different email
 - **Configurable** n8n base URL via the built-in settings panel
 - **DaisyUI styling** consistent with the existing Case Tracking web app
@@ -33,8 +34,10 @@ A Chrome extension that adds a side panel to Gmail for creating case tracking ti
 Click **Settings** at the bottom of the side panel to configure:
 
 - **n8n Base URL** — a combo-style URL field with both known servers prelisted:
-  - `https://n8n.proxy.shortcentral.com` (recommended)
-  - `https://n8n.shortcentral.com` (legacy)
+  - `https://n8n.shortcentral.com` (primary)
+  - `https://n8n.proxy.shortcentral.com` (proxy)
+
+When creating a case, you can also enable **Add email thread history** to append the visible Gmail conversation to the opening note sent to n8n.
 
 ## Chrome Web Store
 

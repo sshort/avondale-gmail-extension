@@ -40,7 +40,24 @@
       'span.go[email]',                  // compact view
       '[data-hovercard-id]',             // hovercard-based
     ],
+
+    messageRoot: [
+      'div.adn.ads',                     // expanded message card
+      'div.adn',                         // fallback message card
+    ],
+
+    messageBody: [
+      '.a3s.aiL',
+      '.a3s',
+    ],
+
+    messageTimestamp: [
+      '.g3[title]',
+      'span[title].g3',
+    ],
   };
+
+  const MAX_THREAD_HISTORY_CHARS = 12000;
 
   /* ── Extraction helpers ──────────────────────────────────── */
 
@@ -87,6 +104,93 @@
     return (el.textContent || '').trim();
   }
 
+  function isVisible(el) {
+    return Boolean(el && el.getClientRects().length);
+  }
+
+  function normalizeText(value) {
+    return String(value || '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\r/g, '')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function queryAll(selectors) {
+    const seen = new Set();
+    const matches = [];
+    for (const sel of selectors) {
+      for (const el of document.querySelectorAll(sel)) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        matches.push(el);
+      }
+    }
+    return matches;
+  }
+
+  function queryFirstWithin(root, selectors) {
+    for (const sel of selectors) {
+      const el = root.querySelector(sel);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function extractThreadHistory() {
+    const messageRoots = queryAll(SELECTORS.messageRoot).filter(isVisible);
+    const chunks = [];
+    const seen = new Set();
+
+    for (const messageRoot of messageRoots) {
+      const senderEl = queryFirstWithin(messageRoot, [
+        'span.gD[email]',
+        'span.gD',
+        'span.go[email]',
+        '[data-hovercard-id]',
+      ]);
+      const timestampEl = queryFirstWithin(messageRoot, SELECTORS.messageTimestamp);
+      const bodyEl = queryFirstWithin(messageRoot, SELECTORS.messageBody);
+      const bodyText = normalizeText(bodyEl?.innerText || bodyEl?.textContent || '');
+
+      if (!bodyText) continue;
+
+      const senderName = extractSenderName(senderEl);
+      const senderEmail = extractEmail(senderEl);
+      const timestamp = normalizeText(
+        timestampEl?.getAttribute('title') || timestampEl?.textContent || ''
+      );
+
+      const headerLines = [];
+      if (senderName || senderEmail) {
+        headerLines.push(`From: ${senderName || senderEmail}${senderName && senderEmail ? ` <${senderEmail}>` : ''}`);
+      }
+      if (timestamp) headerLines.push(`Date: ${timestamp}`);
+
+      const chunk = [headerLines.join('\n'), bodyText].filter(Boolean).join('\n');
+      const dedupeKey = `${senderEmail}|${timestamp}|${bodyText.slice(0, 200)}`;
+      if (!chunk || seen.has(dedupeKey)) continue;
+
+      seen.add(dedupeKey);
+      chunks.push(chunk);
+    }
+
+    const threadHistoryText = chunks.join('\n\n---\n\n');
+    if (!threadHistoryText) {
+      return { threadHistoryText: '', threadHistoryTruncated: false };
+    }
+
+    if (threadHistoryText.length <= MAX_THREAD_HISTORY_CHARS) {
+      return { threadHistoryText, threadHistoryTruncated: false };
+    }
+
+    return {
+      threadHistoryText: `${threadHistoryText.slice(0, MAX_THREAD_HISTORY_CHARS).trimEnd()}\n\n[Thread history truncated]`,
+      threadHistoryTruncated: true,
+    };
+  }
+
   /**
    * Build the complete email context object from the current DOM state.
    */
@@ -98,6 +202,7 @@
     const subject = extractSubject(subjectEl);
     const senderName = extractSenderName(senderNameEl);
     const senderEmail = extractEmail(senderEmailEl);
+    const { threadHistoryText, threadHistoryTruncated } = extractThreadHistory();
 
     // Determine if we're actually viewing an email
     const hasEmailOpen = Boolean(subject || senderEmail);
@@ -107,6 +212,8 @@
       subject,
       senderName,
       senderEmail,
+      threadHistoryText,
+      threadHistoryTruncated,
     };
   }
 
