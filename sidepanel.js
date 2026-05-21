@@ -35,6 +35,7 @@
   const btnLoading = $('#btn-loading');
   const resultArea = $('#result-area');
   const fieldBaseUrl = $('#field-base-url');
+  const fieldApiToken = $('#field-api-token');
   const btnSaveSettings = $('#btn-save-settings');
   const settingsStatus = $('#settings-status');
   const btnRefresh = $('#btn-refresh');
@@ -168,7 +169,8 @@
   function loadSettings() {
     chrome.runtime.sendMessage({ action: 'getSettings' }, (response) => {
       if (response?.ok && response.settings) {
-        fieldBaseUrl.value = response.settings.n8nBaseUrl || '';
+        fieldBaseUrl.value = response.settings.caseApiBaseUrl || '';
+        fieldApiToken.value = response.settings.caseApiToken || '';
       }
     });
   }
@@ -182,6 +184,7 @@
 
   async function saveSettings() {
     const url = fieldBaseUrl.value.trim().replace(/\/+$/, '');
+    const caseApiToken = fieldApiToken.value.trim();
     if (!url) return;
 
     let origin;
@@ -206,7 +209,7 @@
     }
 
     chrome.runtime.sendMessage(
-      { action: 'saveSettings', payload: { n8nBaseUrl: url } },
+      { action: 'saveSettings', payload: { caseApiBaseUrl: url, caseApiToken } },
       (response) => {
         if (response?.ok) showSettingsStatus('Saved ✓', true);
       }

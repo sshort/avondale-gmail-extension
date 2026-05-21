@@ -143,13 +143,18 @@
       </summary>
       <div class="collapse-content px-3 pb-3">
         <div class="field-group">
-          <div class="field-label">n8n Base URL</div>
+          <div class="field-label">Cases API Base URL</div>
           <input id="field-base-url" class="input input-bordered input-xs w-full" type="url" list="n8n-server-options"
             placeholder="https://n8n.shortcentral.com">
           <datalist id="n8n-server-options">
             <option value="https://n8n.shortcentral.com">Primary server</option>
             <option value="https://n8n.proxy.shortcentral.com">Proxy server</option>
           </datalist>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Cases API Token</div>
+          <input id="field-api-token" class="input input-bordered input-xs w-full" type="password"
+            placeholder="Paste the shared extension token">
         </div>
         <button id="btn-save-settings" class="btn btn-outline btn-xs mt-2" type="button">Save</button>
         <span id="settings-status" class="text-xs text-success ml-2 hidden">Saved ✓</span>
@@ -158,7 +163,7 @@
 
     <!-- ── Footer ──────────────────────────────────────────── -->
     <footer class="panel-footer">
-      <span class="text-xs text-base-content/40">Avondale Case Tracking v1.1</span>
+      <span class="text-xs text-base-content/40">Avondale Case Tracking v1.2</span>
       <button id="btn-refresh" class="btn btn-ghost btn-xs" type="button" title="Re-extract email data">
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round"

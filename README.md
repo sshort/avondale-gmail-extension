@@ -5,7 +5,7 @@ A Chrome extension that adds a side panel to Gmail for creating case tracking ti
 ## Features
 
 - **Auto-extract** sender name, email, and subject from the currently open Gmail email
-- **One-click case creation** via the existing n8n case-tracking-actions webhook
+- **One-click case creation** via the authenticated cases API webhook
 - **Pre-filled form** with editable fields for title, contact details, priority, and notes
 - **Optional thread capture** — append the visible Gmail conversation history to the opening note
 - **Real-time updates** — the panel detects when you navigate to a different email
@@ -27,17 +27,18 @@ A Chrome extension that adds a side panel to Gmail for creating case tracking ti
 3. Click the extension icon in the toolbar — a side panel opens
 4. The form is auto-populated with the sender's details and email subject
 5. Adjust priority, add an opening note, and click **Create Case**
-6. The case appears in the Case Tracking dashboard at `https://n8n.proxy.shortcentral.com/webhook/case-tracking`
+6. The case appears in the Case Tracking dashboard at `https://n8n.shortcentral.com/webhook/case-tracking`
 
 ## Configuration
 
 Click **Settings** at the bottom of the side panel to configure:
 
-- **n8n Base URL** — a combo-style URL field with both known servers prelisted:
+- **Cases API Base URL** — a combo-style URL field with both known servers prelisted:
   - `https://n8n.shortcentral.com` (primary)
   - `https://n8n.proxy.shortcentral.com` (proxy)
+- **Cases API Token** — the shared token that must match `public.global_settings.case_extension_api_token` on the backend
 
-When creating a case, you can also enable **Add email thread history** to append the visible Gmail conversation to the opening note sent to n8n.
+When creating a case, you can also enable **Add email thread history** to append the visible Gmail conversation to the opening note sent to the cases API.
 
 ## Chrome Web Store
 
@@ -77,7 +78,7 @@ This extension can be packaged, uploaded, and published with the included releas
 ```
 avondale-gmail-extension/
 ├── manifest.json      # Chrome Manifest V3 configuration
-├── background.js      # Service worker — proxies webhook requests
+├── background.js      # Service worker — sends authenticated API requests
 ├── content.js         # Injected into Gmail — extracts email data
 ├── sidepanel.html     # Side panel UI
 ├── sidepanel.js       # Side panel logic and form handling
@@ -94,12 +95,14 @@ avondale-gmail-extension/
 1. **Content script** (`content.js`) is injected into Gmail pages and extracts sender/subject from the DOM
 2. **Side panel** (`sidepanel.html/js`) requests email context from the content script and pre-fills the form
 3. On submit, the side panel sends the form data to the **background worker** (`background.js`)
-4. The background worker POSTs to the n8n `case-tracking-actions` webhook
-5. The webhook creates the case in the Postgres `cases` table and returns a success redirect
-6. The background worker parses the response and sends the result back to the side panel
+4. The background worker POSTs JSON to the `case-tracking-extension-api` webhook with a shared token header
+5. The cases API creates the case in the Postgres `cases` table and returns JSON with the new case URL
+6. The background worker sends the result back to the side panel
 
 ### Integration Points
 
-- **Webhook**: `POST /webhook/case-tracking-actions` with `action=create_case`
+- **Webhook**: `POST /webhook/case-tracking-extension-api`
+- **Auth header**: `X-Avondale-Case-Token`
 - **Database**: Creates rows in `public.cases` and optionally `public.case_emails` (for the opening note)
 - **Source field**: Cases created by this extension have `source = 'gmail-extension'`
+- **Backend setting**: `public.global_settings.case_extension_api_token` must hold the shared token

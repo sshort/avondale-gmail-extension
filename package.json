@@ -1,6 +1,6 @@
 {
   "name": "avondale-gmail-extension",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A Chrome extension that adds a side panel to Gmail for creating case tracking tickets directly from emails.",
   "main": "background.js",
   "scripts": {
